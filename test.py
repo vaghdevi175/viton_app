@@ -21,7 +21,7 @@ def get_opt():
     parser.add_argument('--load_width', type=int, default=384)
     parser.add_argument('--shuffle', action='store_true')
 
-    parser.add_argument('--dataset_dir', type=str, default='./datasets/')
+    parser.add_argument('--dataset_dir', type=str, default='./dataset/')
     parser.add_argument('--dataset_mode', type=str, default='test')
     parser.add_argument('--dataset_list', type=str, default='test_pairs.txt')
     parser.add_argument('--checkpoint_dir', type=str, default='./checkpoints/')
@@ -61,6 +61,8 @@ def test(opt, seg, gmm, alias,device):
 
     with torch.no_grad():
         for i, inputs in enumerate(test_loader.data_loader):
+            if i>0:
+                break
             img_names = inputs['img_name']
             c_names = inputs['c_name']['unpaired']
 
@@ -131,6 +133,10 @@ def test(opt, seg, gmm, alias,device):
                 unpaired_names.append('{}_{}'.format(img_name.split('_')[0], c_name))
 
             save_images(output, unpaired_names, os.path.join(opt.save_dir, opt.name))
+            import shutil
+
+            generated = os.path.join(opt.save_dir, opt.name, unpaired_names[0])
+            shutil.copy(generated, "static/results/output.jpg")
 
             if (i + 1) % opt.display_freq == 0:
                 print("step: {}".format(i + 1))

@@ -120,17 +120,23 @@ class VITONDataset(data.Dataset):
         c_name = {}
         c = {}
         cm = {}
+
         for key in self.c_names:
             c_name[key] = self.c_names[key][index]
-            c[key] = Image.open(osp.join(self.data_path, 'cloth', c_name[key])).convert('RGB')
-            c[key] = transforms.Resize(self.load_width, interpolation=2)(c[key])
+
+            # user uploaded cloth
+            c[key] = Image.open(osp.join(self.data_path, 'cloth', c_name[key])).convert("RGB")
+            c[key] = transforms.Resize((self.load_height, self.load_width))(c[key])
+
+            # dataset cloth mask
             cm[key] = Image.open(osp.join(self.data_path, 'cloth-mask', c_name[key]))
-            cm[key] = transforms.Resize(self.load_width, interpolation=0)(cm[key])
+            cm[key] = transforms.Resize((self.load_height, self.load_width), interpolation=0)(cm[key])
 
             c[key] = self.transform(c[key])  # [-1,1]
+
             cm_array = np.array(cm[key])
             cm_array = (cm_array >= 128).astype(np.float32)
-            cm[key] = torch.from_numpy(cm_array)  # [0,1]
+            cm[key] = torch.from_numpy(cm_array)
             cm[key].unsqueeze_(0)
 
         # load pose image
@@ -176,7 +182,8 @@ class VITONDataset(data.Dataset):
                 new_parse_agnostic_map[i] += parse_agnostic_map[label]
 
         # load person image
-        img = Image.open(osp.join(self.data_path, 'image', img_name))
+        # user uploaded person image
+        img = Image.open("uploads/person.jpg")
         img = transforms.Resize(self.load_width, interpolation=2)(img)
         img_agnostic = self.get_img_agnostic(img, parse, pose_data)
         img = self.transform(img)
