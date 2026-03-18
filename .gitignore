@@ -1,6 +1,8 @@
+node_modules/
 viton_env/
-dataset/
-checkpoints/
+venv/
 __pycache__/
-*.pth
 *.pyc
+uploads/
+results/
+.env
